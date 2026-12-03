@@ -27,20 +27,29 @@ public class TextureUtilities
         return pix;
     }
 
-    public static void DrawFilledHex(Color[] pix, int horizontalPixels, Vector2 c, int outerRadius, Color color)
+    public static void DrawFilledHex(Color[] pix, int horizontalPixels, Vector2 c, float outerRadius, Color color)
     {
-        int innerRadius = Mathf.RoundToInt((AxialGeometry.SQRT3 * 0.5f) * outerRadius);
+        float innerRadius = (AxialGeometry.SQRT3 * 0.5f) * outerRadius;
 
-        int minY = (int)c.y - outerRadius;
-        int maxY = (int)c.y + outerRadius;
+        int minY = Mathf.RoundToInt(c.y - outerRadius);
+        int maxY = Mathf.RoundToInt(c.y + outerRadius);
 
+        // clamp values to avoid overflow
+        minY = Mathf.Max(0, minY);
+        maxY = Mathf.Min((pix.Length / horizontalPixels) - 1, maxY);
+        
         for (int y = minY; y <= maxY; y++)
         {
-            int distanceToCenter = Mathf.Abs(y - (int)c.y);
+            float distanceToCenter = Mathf.Abs(y - c.y);
             if (distanceToCenter < outerRadius / 2)
             {
-                int minX = (int)c.x - innerRadius;
-                int maxX = (int)c.x + innerRadius;
+                int minX = Mathf.RoundToInt(c.x - innerRadius);
+                int maxX = Mathf.RoundToInt(c.x + innerRadius);
+                
+                // clamp values to avoid overflow
+                minX = Mathf.Max(0, minX);
+                maxX = Mathf.Min(horizontalPixels, maxX);
+                
                 for (int x = minX; x < maxX; x++)
                 {
                     pix[y * horizontalPixels + x] = color;
@@ -55,6 +64,11 @@ public class TextureUtilities
                 Vector2 P_3 = new Vector2(P_0.x - innerRadius, P_0.y);
                 int minX = Mathf.RoundToInt(P_3.x + ((P_0.x - P_3.x) * ((y - P_0.y) / (P_2.y - P_0.y))));
                 int maxX = Mathf.RoundToInt(P_1.x + ((P_0.x - P_1.x) * ((y - P_0.y) / (P_2.y - P_0.y))));
+                
+                // clamp values to avoid overflow
+                minX = Mathf.Max(0, minX);
+                maxX = Mathf.Min(horizontalPixels, maxX);
+                
                 for (int x = minX; x < maxX; x++)
                 {
                     pix[y * horizontalPixels + x] = color;
